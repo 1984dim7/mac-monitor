@@ -12,6 +12,7 @@ struct ClassicPanel: View {
 
     var body: some View {
         VStack(spacing: 10) {
+            if settings.cardStorage { storagePlate }
             if settings.cardThermal { thermalPlate }
             if !gauges.isEmpty { gaugePlate }
             if settings.cardCPU, !s.cores.isEmpty { coresPlate }
@@ -23,6 +24,33 @@ struct ClassicPanel: View {
     }
 
     // MARK: Thermal
+
+    // MARK: Storage
+
+    private var storagePlate: some View {
+        Plate(title: "ストレージ残量", subtitle: "STORAGE") {
+            if s.volumes.isEmpty {
+                LCDScreen(rows: [("読み込み中", "…")])
+            }
+            ForEach(s.volumes) { v in
+                VStack(spacing: 6) {
+                    Recess {
+                        HStack(spacing: 8) {
+                            Text("E").foregroundStyle(Retro.ledRed.opacity(0.8))
+                            LEDBar(value: 1 - v.usedRatio)
+                            Text("F").foregroundStyle(Retro.ledGreen.opacity(0.8))
+                        }
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .padding(.horizontal, 9).padding(.vertical, 7)
+                    }
+                    LCDScreen(rows: [
+                        (v.name, "空き " + Fmt.decimalBytes(UInt64(v.available))),
+                        ("使用 / 合計", "\(Fmt.decimalBytes(UInt64(v.total - v.available))) / \(Fmt.decimalBytes(UInt64(v.total)))"),
+                    ], color: v.usedRatio > 0.9 ? Retro.amber : Retro.lcd)
+                }
+            }
+        }
+    }
 
     private var thermalPlate: some View {
         Plate(title: "温度・冷却", subtitle: "THERMAL") {

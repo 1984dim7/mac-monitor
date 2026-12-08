@@ -44,6 +44,7 @@ struct PanelView: View {
 
     private var cards: some View {
         VStack(spacing: 8) {
+            if settings.cardStorage { storageCard }
             if settings.cardThermal { thermalCard }
             if settings.cardProcesses { processCard }
             if settings.cardCPU { cpuCard }
@@ -100,6 +101,28 @@ struct PanelView: View {
     }
 
     // MARK: Cards
+
+    private var storageCard: some View {
+        let main = s.volumes.first
+        let low = (main?.usedRatio ?? 0) > 0.9
+        return Card(title: "ストレージ", symbol: "internaldrive",
+                    trailing: main.map { "空き " + Fmt.decimalBytes(UInt64($0.available)) },
+                    trailingColor: low ? .orange : .primary) {
+            if s.volumes.isEmpty {
+                ProgressView().controlSize(.small).frame(maxWidth: .infinity)
+            }
+            ForEach(s.volumes) { v in
+                let warn = v.usedRatio > 0.9
+                VStack(spacing: 4) {
+                    Meter(value: v.usedRatio, color: warn ? .orange : .accentColor)
+                    Row(label: v.name,
+                        value: "使用 \(Fmt.decimalBytes(UInt64(v.total - v.available))) / \(Fmt.decimalBytes(UInt64(v.total)))（\(Int((v.usedRatio * 100).rounded()))%）",
+                        color: warn ? .orange : .primary,
+                        help: "空き容量は、macOSが必要に応じて消せるキャッシュなども空きとして数えた値です")
+                }
+            }
+        }
+    }
 
     private var thermalCard: some View {
         let accent = heatColor(s.socMax) == .primary ? Color.accentColor : heatColor(s.socMax)
@@ -256,11 +279,13 @@ struct PanelView: View {
                 Row(label: "リンク速度", value: "\(Int(w.txRate)) Mbps")
                 Row(label: "チャンネル", value: "\(w.channel) · \(w.band) · \(w.standard)")
             }
-            ForEach(s.volumes) { v in
-                VStack(spacing: 4) {
-                    Row(label: v.name, value: "空き \(Fmt.decimalBytes(UInt64(v.available))) / \(Fmt.decimalBytes(UInt64(v.total)))",
-                        color: v.usedRatio > 0.9 ? .orange : .primary)
-                    Meter(value: v.usedRatio, color: v.usedRatio > 0.9 ? .orange : .accentColor)
+            if !settings.cardStorage {
+                ForEach(s.volumes) { v in
+                    VStack(spacing: 4) {
+                        Row(label: v.name, value: "空き \(Fmt.decimalBytes(UInt64(v.available))) / \(Fmt.decimalBytes(UInt64(v.total)))",
+                            color: v.usedRatio > 0.9 ? .orange : .primary)
+                        Meter(value: v.usedRatio, color: v.usedRatio > 0.9 ? .orange : .accentColor)
+                    }
                 }
             }
             ForEach(s.peripherals) { p in

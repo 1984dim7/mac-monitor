@@ -777,6 +777,25 @@ struct LEDColumn: View {
     }
 }
 
+/// Horizontal fuel-gauge style LED strip: lit from the left by `value` (0...1),
+/// red when nearly empty, amber when low.
+struct LEDBar: View {
+    let value: Double
+    var segments = 20
+    var body: some View {
+        let color = value < 0.1 ? Retro.ledRed : (value < 0.2 ? Retro.ledAmber : Retro.ledGreen)
+        HStack(spacing: 2) {
+            ForEach(0..<segments, id: \.self) { i in
+                let lit = value * Double(segments) >= Double(i) + 0.5 || (i == 0 && value > 0.01)
+                RoundedRectangle(cornerRadius: 1.2)
+                    .fill(lit ? color : color.opacity(0.13))
+                    .frame(height: 12)
+                    .shadow(color: lit ? color.opacity(0.9) : .clear, radius: 2)
+            }
+        }
+    }
+}
+
 // MARK: - Battery
 
 struct RetroBattery: View {

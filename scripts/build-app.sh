@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${VERSION:-0.3.0}"
+VERSION="${VERSION:-0.3.1}"
 BUNDLE_ID="${BUNDLE_ID:-io.github.1984dim7.monitor}"
 
 swift build -c release --arch arm64

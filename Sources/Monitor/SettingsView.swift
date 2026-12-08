@@ -50,6 +50,7 @@ struct SettingsView: View {
             }
 
             section("パネルに表示") {
+                Toggle("ストレージ残量", isOn: $settings.cardStorage)
                 Toggle("温度・ファン", isOn: $settings.cardThermal)
                 Toggle("プロセス", isOn: $settings.cardProcesses)
                 Toggle("CPU", isOn: $settings.cardCPU)
@@ -58,7 +59,7 @@ struct SettingsView: View {
                 Toggle("電力", isOn: $settings.cardPower)
                 Toggle("バッテリー", isOn: $settings.cardBattery)
                 Toggle("ネットワーク・ディスク", isOn: $settings.cardIO)
-                Toggle("システム（Wi-Fi・ストレージ・周辺機器）", isOn: $settings.cardSystem)
+                Toggle("システム（Wi-Fi・周辺機器）", isOn: $settings.cardSystem)
                 Toggle("SSD の健康状態", isOn: $settings.cardSSD)
             }
 

@@ -16,6 +16,7 @@ final class AppSettings: ObservableObject {
     @AppStorage("mb.fan") var mbFan = false
 
     // Panel cards
+    @AppStorage("card.storage") var cardStorage = true
     @AppStorage("card.thermal") var cardThermal = true
     @AppStorage("card.processes") var cardProcesses = true
     @AppStorage("card.cpu") var cardCPU = true
